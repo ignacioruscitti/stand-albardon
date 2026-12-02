@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Solo se puede leer y escribir si se conoce el código del local (el segmento "codigo" de la ruta)
+    match /bares/{codigo}/{document=**} {
+      allow read, write: if codigo.size() >= 8;
+    }
+  }
+}
