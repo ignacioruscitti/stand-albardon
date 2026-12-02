@@ -1,9 +1,9 @@
-// Pegá acá los datos que te muestra Firebase (ver LEEME.md, paso 3).
+// Datos del proyecto Firebase "albardon-stand".
 export default {
-  apiKey: "PEGAR_AQUI",
-  authDomain: "PEGAR_AQUI",
-  projectId: "PEGAR_AQUI",
-  storageBucket: "PEGAR_AQUI",
-  messagingSenderId: "PEGAR_AQUI",
-  appId: "PEGAR_AQUI"
+  apiKey: "AIzaSyBYC-N95QXd0DkyACh4ml3w9BXXVhoTXvM",
+  authDomain: "albardon-stand.firebaseapp.com",
+  projectId: "albardon-stand",
+  storageBucket: "albardon-stand.firebasestorage.app",
+  messagingSenderId: "41808114483",
+  appId: "1:41808114483:web:f2bab5c264be1861ba0446"
 };
