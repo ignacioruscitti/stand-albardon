@@ -126,7 +126,7 @@ function pump(){if(busy||!Q.length)return;const w=Q.shift();if(w.b||!w.d){pump()
   if(w.d&&ok){clearTimeout(w.t);w.t=setTimeout(()=>enq(w),400)}$('sy').textContent=syTxt();pump()};
  let pr;try{pr=DB.collection(C[w.k]).doc(w.id).set(JSON.parse(JSON.stringify(w.o)))}catch(e){fin(0);return}
  pr.then(()=>fin(1),e=>{const c=e&&e.code;if(c==='invalid_argument'||c==='quota_exceeded'){WERR=c;lg('ERROR '+c+' en '+w.k+': '+(e&&e.message||''));w.d=0;fin(1)}else{WERR='retry';lg('reintento: '+(c||(e&&e.message)||'?'));fin(0)}})}
-const syTxt=()=>DB?(WERR==='quota_exceeded'?'⚠ Base de datos llena':WERR==='invalid_argument'?'⚠ No se pudo guardar':Object.values(W).some(w=>w.d||w.b)?'☁️ Guardando…':'☁️ Sincronizado en la nube'):'💾 Solo en este dispositivo';
+const syTxt=()=>DB?(WERR==='quota_exceeded'?'⚠ Base de datos llena':WERR==='invalid_argument'?'⚠ No se pudo guardar':Object.values(W).some(w=>w.d||w.b)?'☁️ Guardando…':'☁️ Sincronizado en la nube'):'💾 Solo en este dispositivo'+(window.__fbErr?' · ⚠ Sin conexión (ver Eventos → Diagnóstico)':'');
 function mergeSnap(k,rem){const by={},seen={},out=[],now=Date.now();S[k].forEach(x=>by[x.id]=x);
  rem.forEach(d=>{seen[d.id]=1;const x=by[d.id];
   if(G[k+d.id]>now-120000)return;
@@ -338,8 +338,10 @@ function vRes(){
  ds.forEach(d=>{const z=st(sa.filter(x=>x.d===d),ex.filter(x=>x.d===d));h+=`<tr style="cursor:pointer" onclick="day='${d}';go('dia')"><td>${d.split('-').reverse().join('/')}</td><td>${m(z.rev)}</td><td>${m(z.cg)}</td><td>${m(z.g)}</td><td class="${cls(z.neta)}">${m(z.neta)}</td></tr>`});
  return h+`</table></div>`+chartsHoras()}
 function diagHtml(){const pn=Object.values(W).filter(w=>w.d||w.b).length;
- const t=['Dispositivo: '+DEV,'Base de datos: '+(DB?'conectada':'NO conectada (solo este dispositivo)'),'Escrituras pendientes: '+pn+(WERR?' · último problema: '+WERR:''),'Datos locales: '+Object.keys(C).map(k=>k+' '+S[k].length).join(' · '),'Última lectura: '+(Object.keys(SNAP).map(k=>k+' '+SNAP[k].n+(SNAP[k].c?'(caché)':'')+' '+SNAP[k].t).join(' | ')||'ninguna'),'Registro: '+(LOG.length?'\n'+LOG.join('\n'):'sin errores')];
- return `<h2>Diagnóstico</h2><div class="card mu" style="font-size:12px;white-space:pre-wrap;word-break:break-all">${esc(t.join('\n'))}</div>`}
+ const t=['Dispositivo: '+DEV,...(window.__fbErr?['MOTIVO: '+window.__fbErr]:[]),'Base de datos: '+(DB?'conectada':'NO conectada (solo este dispositivo)'),'Escrituras pendientes: '+pn+(WERR?' · último problema: '+WERR:''),'Datos locales: '+Object.keys(C).map(k=>k+' '+S[k].length).join(' · '),'Última lectura: '+(Object.keys(SNAP).map(k=>k+' '+SNAP[k].n+(SNAP[k].c?'(caché)':'')+' '+SNAP[k].t).join(' | ')||'ninguna'),'Registro: '+(LOG.length?'\n'+LOG.join('\n'):'sin errores')];
+ return `<h2>Diagnóstico</h2><div class="card mu" style="font-size:12px;white-space:pre-wrap;word-break:break-all">${esc(t.join('\n'))}</div><div class="row" style="margin-bottom:10px"><button class="g" onclick="verCodigo()">Ver código del local</button><button class="g" onclick="cambiarCodigo()">Cambiar código</button></div>`}
+function verCodigo(){let c='';try{c=localStorage.getItem('albardon_code')||''}catch(e){}alert(c?'Código de este dispositivo: '+c:'Este dispositivo no tiene un código guardado.')}
+function cambiarCodigo(){if(Object.values(W).some(w=>w.d||w.b)){alert('Todavía se está guardando. Esperá a que diga Sincronizado.');return}if(confirm('Se va a recargar la página y te va a pedir el código del local. ¿Seguir?'))window.changeCode()}
 function vEv(){
  let h=`<div class="card"><div class="row"><input id="en" placeholder="Nombre del evento"><button onclick="addEv()">Crear</button></div></div><div class="card">`;
  S.ev.forEach(e=>h+=`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--bd)"><input value="${esc(e.n)}" onchange="updEvN('${e.id}',this.value)" style="flex:2 1 160px"><button class="${e.id===S.cur?'':'g'}" onclick="setEv('${e.id}')">${e.id===S.cur?'En uso ✓':'Usar'}</button>${dbtn('ev',e.id)}</div>`);
